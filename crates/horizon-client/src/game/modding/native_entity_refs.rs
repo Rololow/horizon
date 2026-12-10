@@ -1641,6 +1641,23 @@ pub(super) mod tests {
 
     #[test]
     #[ignore = "daily"]
+    fn a_summoned_mob_reads_the_uuid_it_was_given_on_creation() {
+        with_game(|game| {
+            game.options.dedicated = Some(Vec::new());
+            game.build_registries();
+            // Vanilla gives a summoned entity its UUID at creation: the read path answers with it, and
+            // the writable read gives the same one.
+            assert!(game.as_console(|game| game.run_command("summon cow 8.5 70 8.5 {NoAI:1b}")));
+            let id = game.mobs.last().unwrap().id;
+            let entity = game.entity(id).unwrap();
+            let known = game.entity_known_uuid(entity).expect("a summoned mob has a UUID");
+            assert_eq!(game.entity_uuid(entity), Some(known));
+            assert_eq!(game.entity_known_uuid(entity), Some(known));
+        });
+    }
+
+    #[test]
+    #[ignore = "daily"]
     fn block_part_allows_weak_power_in_real_game_level() {
         use horizon_client::chunk::Chunk;
         use horizon_core::position::BlockPos;

@@ -889,8 +889,8 @@ fn handle_method(
     sig.inputs = rest.into_iter().collect();
     let mut docs = doc_comments(&entry.attrs, name, true)?;
     // The reads a mob's goal tick answers from its view carry the snapshot rule where a mod reads
-    // them (arismoko/horizon#1077).
-    if GOAL_VIEW_READS.contains(&name) {
+    // them (arismoko/horizon#1077). `entity_known_uuid` states its own rule in its doc: players only.
+    if GOAL_VIEW_READS.contains(&name) && name != "entity_known_uuid" {
         docs.push_str("///\n/// In a mob's goal tick ([`GoalContext::host`](crate::GoalContext::host)) this reads\n/// the active mob or a disjoint live mob when available; player reads use the\n/// game host. Other unsupported reads retain their typed refusal.\n");
     }
     let backend = match (mutable, tier.client()) {
