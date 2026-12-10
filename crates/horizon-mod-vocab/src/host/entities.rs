@@ -211,7 +211,9 @@ pub trait EntitiesBackend {
     /// saved entity has, or the one a writable host gave it (`entity_uuid`
     /// gives one to an entity that has none). None for a mob that has none
     /// yet, and for a stale handle. Reads without a writable host, as a goal
-    /// does. API 410.
+    /// does. Inside a goal the answer is for players only: the goal's view of
+    /// the other mobs does not carry their UUIDs, so a mob reads None there
+    /// even when it has one (tracked in a separate issue). API 410.
     #[access(WorldOnly)]
     fn entity_known_uuid(&self, entity: EntityRef) -> Option<u128>;
     /// Side: server.
