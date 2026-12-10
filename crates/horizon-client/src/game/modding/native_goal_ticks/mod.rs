@@ -316,11 +316,14 @@ impl GoalCx<'_, '_> {
         }
     }
 
-    /// The UUID is not in the snapshot: the game host answers it, as the level's own reads
-    /// do. A UUID does not change during a tick, so the answer is the same as the tick's.
+    /// Inside a goal the known UUID answers for the player the tick sees, and for nothing else: the goal's view
+    /// of the other mobs does not carry their UUIDs (a mob taken for the tick, or spawned after it, is not in the
+    /// view), so a mob reads None here (#21548). The player's UUID comes from the game host, as its other reads.
     fn r_entity_known_uuid(&self, entity: EntityRef) -> Option<u128> {
-        // The handle's own read, as `EntityRef::kind` is: the game host answers it.
-        entity.known_uuid(self.host)
+        match self.resolve(entity)? {
+            Resolved::Player => entity.known_uuid(self.host),
+            _ => None,
+        }
     }
 
     fn r_living_health(&self, living: LivingRef) -> Option<f32> {
