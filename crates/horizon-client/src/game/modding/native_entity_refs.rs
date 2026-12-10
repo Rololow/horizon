@@ -1616,6 +1616,7 @@ pub(super) mod tests {
     }
 
     #[test]
+    #[ignore = "daily"]
     fn a_saved_uuid_reads_without_a_writable_host_as_entity_uuid_gives_it() {
         with_game(|game| {
             game.options.dedicated = Some(Vec::new());
